@@ -4,6 +4,8 @@ The public showcase repo includes `data/sample_dataset.csv` only. It demonstrate
 
 The original project dataset contained 17,494 short text samples across Turkish, English, and mixed-language examples. It included synthetic messages, SMS-like messages, and noisy ASR-style call transcript examples.
 
+Before splitting, the loader lowercases text, collapses repeated whitespace, and drops duplicate normalized messages. This reduces train/test leakage risk when repeated messages are present.
+
 ## Schema
 
 | Column | Required | Description |

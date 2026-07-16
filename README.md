@@ -14,7 +14,7 @@ Hybrid spam detection pipeline for short messages and call transcripts in Turkis
 
 ## Results
 
-Evaluation was run on a stratified held-out test split from the original 17,494-row project dataset.
+Evaluation was run during the original project on a stratified held-out test split from the 17,494-row project dataset. The public data loader now removes normalized duplicate messages before splitting; rerun training and evaluation on the private/full dataset before treating these numbers as final production metrics.
 
 | Metric | Value |
 |---|---:|

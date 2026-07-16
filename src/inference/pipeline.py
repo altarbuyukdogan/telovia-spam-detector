@@ -63,7 +63,7 @@ class HybridScorer:
       >= threshold_suspicious -> "spam"
 
     How to calibrate thresholds for your deployment:
-      1. Run full_evaluation() to get model_probs on a held-out test set.
+      1. Run scripts/run_evaluate.py to get model probabilities on a held-out test set.
       2. Compute hybrid_probs for the same samples.
       3. Use threshold_analysis() to find the F1-optimal threshold.
       4. Adjust safe/suspicious thresholds based on your false-positive tolerance:

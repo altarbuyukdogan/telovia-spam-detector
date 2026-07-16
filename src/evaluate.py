@@ -29,32 +29,7 @@ from sklearn.metrics import (
     roc_curve,
 )
 
-from src.config import Config
-
 logger = logging.getLogger(__name__)
-
-
-# Core prediction helper
-
-def get_predictions(
-    model,
-    dataset,
-) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Run the model over a tf.data.Dataset and return
-    (true_labels, spam_probabilities).
-    """
-    import tensorflow as tf
-
-    all_labels, all_probs = [], []
-
-    for batch_inputs, batch_labels in dataset:
-        logits = model(batch_inputs, training=False)
-        probs = tf.nn.softmax(logits, axis=-1).numpy()
-        all_probs.extend(probs[:, 1].tolist())   # P(spam)
-        all_labels.extend(batch_labels.numpy().tolist())
-
-    return np.array(all_labels), np.array(all_probs)
 
 
 # Core metrics
@@ -251,7 +226,7 @@ def evaluate_slices(
     return df
 
 
-# ── Hybrid vs model-only comparison ───────────────────────────────────────────
+# Hybrid vs model-only comparison
 
 def compare_model_vs_hybrid(
     y_true: np.ndarray,
@@ -297,89 +272,3 @@ def compare_model_vs_hybrid(
         plt.close(fig)
         logger.info("Comparison chart saved to %s", path)
 
-
-# ── Full evaluation run ────────────────────────────────────────────────────────
-
-def full_evaluation(
-    model,
-    test_ds,
-    test_df: pd.DataFrame,
-    cfg: Config,
-    hybrid_scorer=None,   # optional: HybridScorer instance
-    output_dir: str = "results",
-) -> Dict:
-    """
-    Run the full evaluation suite and return all results.
-
-    Args:
-        model: trained SpamClassifier
-        test_ds: tf.data test dataset
-        test_df: raw test DataFrame (for metadata slicing)
-        cfg: Config
-        hybrid_scorer: optional HybridScorer for comparison
-        output_dir: directory to save charts and reports
-
-    Returns:
-        dict with all computed metrics
-    """
-    os.makedirs(output_dir, exist_ok=True)
-
-    logger.info("Running inference on test set...")
-    y_true, model_probs = get_predictions(model, test_ds)
-
-    # Find optimal threshold via sweep
-    optimal_threshold = threshold_analysis(y_true, model_probs, output_dir)
-
-    # Core metrics at optimal threshold
-    metrics = compute_metrics(y_true, model_probs, threshold=optimal_threshold)
-    print_metrics(metrics, title="Model-Only Results (optimal threshold)")
-
-    # Also evaluate at default 0.5 for reference
-    metrics_05 = compute_metrics(y_true, model_probs, threshold=0.5)
-    print_metrics(metrics_05, title="Model-Only Results (threshold=0.5)")
-
-    # ROC curve
-    plot_roc_curve(y_true, model_probs, label="DistilBERT", output_dir=output_dir)
-
-    # Per-language breakdown
-    if cfg.data.language_col and cfg.data.language_col in test_df.columns:
-        # Reset index so positional indexing aligns with y_true / model_probs
-        test_df_reset = test_df.reset_index(drop=True)
-        evaluate_slices(
-            y_true, model_probs, test_df_reset,
-            slice_col=cfg.data.language_col,
-            threshold=optimal_threshold,
-        )
-
-    # Per-noise-type breakdown
-    if cfg.data.noise_type_col and cfg.data.noise_type_col in test_df.columns:
-        test_df_reset = test_df.reset_index(drop=True)
-        evaluate_slices(
-            y_true, model_probs, test_df_reset,
-            slice_col=cfg.data.noise_type_col,
-            threshold=optimal_threshold,
-        )
-
-    # Hybrid comparison
-    if hybrid_scorer is not None:
-        logger.info("Computing hybrid scores for test set...")
-        texts = test_df[cfg.data.text_col].tolist()
-        hybrid_probs = np.array([
-            hybrid_scorer.score(text, model_p)
-            for text, model_p in zip(texts, model_probs)
-        ])
-        compare_model_vs_hybrid(
-            y_true, model_probs, hybrid_probs,
-            model_threshold=optimal_threshold,
-            hybrid_threshold=optimal_threshold,
-            output_dir=output_dir,
-        )
-
-    # Save metrics to CSV
-    results_row = {k: v for k, v in metrics.items() if k != "confusion_matrix"}
-    pd.DataFrame([results_row]).to_csv(
-        os.path.join(output_dir, "metrics.csv"), index=False
-    )
-    logger.info("Metrics CSV saved to %s/metrics.csv", output_dir)
-
-    return metrics

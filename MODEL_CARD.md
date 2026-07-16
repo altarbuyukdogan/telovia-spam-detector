@@ -35,7 +35,7 @@ The default hybrid score is:
 
 ## Evaluation Summary
 
-Held-out test split results from the original project dataset:
+Held-out test split results from the original project dataset. The public loader now drops normalized duplicate texts before splitting, so these metrics should be regenerated on the private/full dataset before production use:
 
 | Metric | Value |
 |---|---:|
@@ -48,6 +48,7 @@ Held-out test split results from the original project dataset:
 ## Limitations
 
 - Public repo does not include the full training corpus.
+- Original benchmark metrics should be reproduced after duplicate cleanup on the full dataset.
 - Spam patterns drift quickly, so thresholds and rules need regular review.
 - Synthetic data can overestimate real-world performance.
 - The classifier should not be the sole enforcement mechanism for high-stakes fraud decisions.
