@@ -1,0 +1,309 @@
+{
+  "_comment": "Telovia spam detection rule-based scorer configuration.",
+  "_comment2": "Each rule has: id, description, pattern (regex), weight, languages (null = all), enabled, and optional flags.",
+  "_comment3": "Weight contributes to the raw score. final_rule_score = min(raw_score, max_raw_score) / max_raw_score.",
+  "_comment4": "Regexes are kept mobile-friendly for Python and Flutter/Dart RegExp compatibility.",
+  "_comment5": "Set enabled=false to disable a rule without deleting it.",
+
+  "version": "2026-04-15-rules-v2",
+  "max_raw_score": 30.0,
+
+  "rules": [
+    {
+      "id": "single_url",
+      "description": "Contains one web URL or www-style link",
+      "pattern": "(?:https?://|www\\.)[^\\s]+",
+      "weight": 3.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "multi_url",
+      "description": "Contains two or more links in the same message",
+      "pattern": "(?:https?://|www\\.)[^\\s]+.*(?:https?://|www\\.)[^\\s]+",
+      "weight": 6.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "bare_domain",
+      "description": "Contains a bare domain without http or www",
+      "pattern": "(?:^|\\s)[a-z0-9][a-z0-9\\-]{1,62}\\.(?:com|net|org|io|co|app|dev|me|tr|com\\.tr|shop|store|site|online|xyz|top|click|info|biz|live)\\b(?:/[^\\s]*)?",
+      "weight": 2.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "url_shortener",
+      "description": "Known URL shortener domains",
+      "pattern": "(?:bit\\.ly|tinyurl\\.com|goo\\.gl|t\\.co|ow\\.ly|short\\.io|cutt\\.ly|rb\\.gy|is\\.gd|buff\\.ly|rebrand\\.ly|s\\.id|lnkd\\.in)/[^\\s]+",
+      "weight": 7.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "suspicious_tld",
+      "description": "Links to TLDs commonly abused in phishing",
+      "pattern": "(?:https?://|www\\.)[^\\s]+\\.(?:xyz|tk|ml|ga|cf|gq|top|click|download|win|loan|work|party|biz|info|live|site|online|shop|store)(?:/|\\b)",
+      "weight": 7.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "url_ip_address",
+      "description": "URL uses a raw IP address instead of a domain",
+      "pattern": "https?://(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{2,5})?(?:/[^\\s]*)?",
+      "weight": 7.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "url_punycode",
+      "description": "URL contains punycode, often used for lookalike phishing domains",
+      "pattern": "(?:https?://|www\\.)[^\\s]*xn--[^\\s]*",
+      "weight": 7.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "url_redirect_param",
+      "description": "URL contains redirect-style query parameters",
+      "pattern": "(?:https?://|www\\.)[^\\s]*(?:\\?|&)(?:url|u|redirect|redir|target|next|continue|return|returnUrl)=",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "link_phishing_context",
+      "description": "Link appears together with verification, payment, delivery, prize, or account-risk context",
+      "pattern": "(?:(?:https?://|www\\.)[^\\s]+.*(?:doğrula|dogrula|onayla|ödeme|odeme|şifre|sifre|sms kodu|hesabınız|hesabiniz|kartınız|kartiniz|paketiniz|kargo|hediye|kazand|verify|confirm|password|payment|account|card|package|delivery|prize|reward|lucky day|surprise|log on|log onto|free|txt)|(?:doğrula|dogrula|onayla|ödeme|odeme|şifre|sifre|sms kodu|hesabınız|hesabiniz|kartınız|kartiniz|paketiniz|kargo|hediye|kazand|verify|confirm|password|payment|account|card|package|delivery|prize|reward|lucky day|surprise|log on|log onto|free|txt).*(?:https?://|www\\.)[^\\s]+)",
+      "weight": 8.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "whatsapp_telegram",
+      "description": "Redirects to WhatsApp or Telegram",
+      "pattern": "(?:whatsapp|telegram|wa\\.me|t\\.me|api\\.whatsapp\\.com|chat\\.whatsapp\\.com)",
+      "weight": 2.5,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "link_promo_lure",
+      "description": "Link appears with strong prize, winner, lucky-day, or surprise lure language",
+      "pattern": "(?:(?:https?://|www\\.)[^\\s]+.*(?:lucky day|fantastic surprise|surprise awaiting|you(?:'ve| have)? won|winner|prize|reward|claim your|gift|hediye|kazand|ödül|odul|çekiliş|cekilis)|(?:lucky day|fantastic surprise|surprise awaiting|you(?:'ve| have)? won|winner|prize|reward|claim your|gift|hediye|kazand|ödül|odul|çekiliş|cekilis).*(?:https?://|www\\.)[^\\s]+)",
+      "weight": 18.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "urgency",
+      "description": "Urgency or scarcity language",
+      "pattern": "(?:acil|hemen|şimdi|simdi|son gün|son gun|bugün sona eriyor|bugun sona eriyor|vakit geçirmeden|vakit gecirmeden|kaçırma|kacirma|kaçırmayın|kacirmayin|son şans|son sans|act now|limited time|expires? (?:today|soon)|last chance|don't miss|urgent|immediate(?:ly)?|final notice)",
+      "weight": 3.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "promo_spam",
+      "description": "Prize, giveaway, free offer, and campaign spam language",
+      "pattern": "(?:kazandınız|kazandiniz|kazandın|kazandin|ödül|odul|hediye|çekiliş|cekilis|ücretsiz|ucretsiz|bedava|tatil|büyük fırsat|buyuk firsat|kampanya|indirim kuponu|kupon kazand|you(?:'ve| have) won|congratulations|free gift|prize|reward|lottery|giveaway|claim your|exclusive offer|promo code)",
+      "weight": 4.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "high_value_prize",
+      "description": "High-value prizes often used in scams",
+      "pattern": "(?:iphone|ipad|macbook|playstation|ps5|samsung galaxy|araba|otomobil|telefon kazand|nakit ödül|nakit odul|cash prize|gift card|amazon voucher)",
+      "weight": 3.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "call_to_action",
+      "description": "Generic click, verify, register, or claim calls to action",
+      "pattern": "(?:tıkla|tikla|tıklayın|tiklayin|linke gir|linke tıkla|linke tikla|buraya tıkla|buraya tikla|başvur|basvur|kaydol|onayla|doğrula|dogrula|click here|tap here|visit (?:our|the) (?:website|site|link)|go to link|verify now|claim now|register now|apply now)",
+      "weight": 2.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "payment_request",
+      "description": "Payment, transfer, IBAN, or wallet request",
+      "pattern": "(?:havale|eft|para gönder|para gonder|ödeme yap|odeme yap|banka hesabı|banka hesabi|iban|swift|western union|moneygram|papara|paycell|kripto cüzdan|kripto cuzdan|wire transfer|bank transfer|send money|swift code|paypal me|crypto wallet|usdt|trc20|erc20)",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "impersonation",
+      "description": "Impersonation of banks, cargo firms, government, or support teams",
+      "pattern": "(?:bankanız|bankaniz|müşteri hizmetleri|musteri hizmetleri|güvenlik birimi|guvenlik birimi|destek ekibi|ptt|aras|yurtiçi|yurtici|mng|sürat kargo|surat kargo|hepsijet|trendyol express|e-devlet|edevlet|sgk|vergi dairesi|emniyet|savcılık|savcilik|your bank|customer support|security team|delivery service|tax office|government)",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "delivery_phishing",
+      "description": "Fake delivery or parcel notification",
+      "pattern": "(?:kargo|paketiniz|teslimat|gönderiniz|gonderiniz|adres bilgisi|adresinizi|parcel|package|shipment|delivery).*(?:onayla|doğrula|dogrula|ödeme|odeme|link|tıkla|tikla|verify|confirm|pay|reschedule)",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "banking_phishing",
+      "description": "Banking or account verification phishing",
+      "pattern": "(?:hesabınız|hesabiniz|kartınız|kartiniz|bankacılık|bankacilik|mobil bankacılık|mobil bankacilik|internet şubesi|internet subesi|account|card|online banking|mobile banking).*(?:askıya al|askiya al|bloke|kilitlen|doğrula|dogrula|güncelle|guncelle|verify|suspend|locked|update|confirm)",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "account_threat",
+      "description": "Threats that an account, card, or service will be blocked",
+      "pattern": "(?:hesabınız kapatılacak|hesabiniz kapatilacak|hesabınız askıya|hesabiniz askiya|kartınız bloke|kartiniz bloke|erişiminiz engellenecek|erisiminiz engellenecek|account will be closed|account suspended|account locked|card blocked|service will be terminated|unauthorized login|suspicious activity)",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "password_request",
+      "description": "Requests for passwords, PINs, CVV, or card details",
+      "pattern": "(?:şifren(?:i|izi)|sifren(?:i|izi)|parolan(?:ı|ızı|i|izi)|pin kod|cvv|cvc|kart numaran(?:ı|ızı|i|izi)|kredi kartı bilgileri|kredi karti bilgileri|your password|your pin|your card number|credit card details|security code)",
+      "weight": 6.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "otp_request",
+      "description": "Requests for one-time passwords or verification codes",
+      "pattern": "(?:tek kullanımlık şifre|tek kullanimlik sifre|doğrulama kodu|dogrulama kodu|sms kodu|gelen kod|otp|one[-\\s]?time password|verification code|security code|sms code)",
+      "weight": 5.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "sensitive_info_request",
+      "description": "Requests for national ID, identity, address, or personal data",
+      "pattern": "(?:tc kimlik|t\\.c\\. kimlik|kimlik numaran(?:ı|ızı|i|izi)|doğum tarihin(?:i|izi)|dogum tarihin(?:i|izi)|anne kızlık soyadı|anne kizlik soyadi|adres bilgilerin(?:i|izi)|kişisel bilgilerin(?:i|izi)|kisisel bilgilerin(?:i|izi)|national id|identity number|date of birth|mother's maiden name|personal information|address details)",
+      "weight": 6.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "account_sensitive_combo",
+      "description": "Account or card risk message asks for identity or personal information",
+      "pattern": "(?:(?:hesabınız|hesabiniz|kartınız|kartiniz|account|card).*(?:tc kimlik|t\\.c\\. kimlik|kimlik numaran|doğum tarihin|dogum tarihin|anne kızlık|anne kizlik|kişisel bilgi|kisisel bilgi|national id|identity number|date of birth|personal information)|(?:tc kimlik|t\\.c\\. kimlik|kimlik numaran|doğum tarihin|dogum tarihin|anne kızlık|anne kizlik|kişisel bilgi|kisisel bilgi|national id|identity number|date of birth|personal information).*(?:hesabınız|hesabiniz|kartınız|kartiniz|account|card))",
+      "weight": 15.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "investment_scam",
+      "description": "Investment, crypto, forex, or guaranteed return scam language",
+      "pattern": "(?:bitcoin|btc|ethereum|crypto|kripto|yatırım fırsatı|yatirim firsati|garantili kazanç|garantili kazanc|pasif gelir|trading signal|forex|borsa sinyali|investment opportunity|guaranteed return|passive income|daily profit|double your money)",
+      "weight": 4.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "loan_debt_scam",
+      "description": "Loan, debt, tax, or legal payment pressure",
+      "pattern": "(?:kredi onaylandı|kredi onaylandi|borcunuz|icra|haciz|vergi borcu|dosya masrafı|dosya masrafi|loan approved|debt collection|legal notice|tax debt|settlement fee)",
+      "weight": 4.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "job_scam",
+      "description": "Suspicious job, work-from-home, or easy income offers",
+      "pattern": "(?:evden çalış|evden calis|ek gelir|günlük kazanç|gunluk kazanc|part time iş|part time is|kolay para|work from home|remote job|daily income|easy money|part-time job|no experience required)",
+      "weight": 3.5,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "adult_gambling",
+      "description": "Betting, casino, or adult-content spam language",
+      "pattern": "(?:bahis|casino|slot|iddaa|bonus veren|deneme bonusu|kaçak bahis|kacak bahis|betting|sportsbook|free spins|adult dating|escort)",
+      "weight": 3.0,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "phone_number",
+      "description": "Turkish or international phone number patterns",
+      "pattern": "(?:\\+90|0)\\s*5\\d{2}\\s*\\d{3}\\s*\\d{2}\\s*\\d{2}|\\+\\d{1,3}[\\s\\-]?\\d{6,12}",
+      "weight": 1.5,
+      "languages": null,
+      "enabled": true
+    },
+    {
+      "id": "obfuscation",
+      "description": "Leet-speak, mixed digit-letter words, or spaced-out suspicious text",
+      "pattern": "(?:[a-z][0-9][a-z]|[0-9][a-z][0-9]|4[a-z]|[a-z]4|3[a-z]|[a-z]3|0[a-z]|[a-z]0|1[a-z]|[a-z]1|(?:[a-z]\\s){3,}[a-z])",
+      "weight": 2.5,
+      "languages": null,
+      "enabled": true,
+      "flags": "IGNORECASE"
+    },
+    {
+      "id": "excessive_caps",
+      "description": "More than 40% uppercase letters in text",
+      "pattern": null,
+      "type": "ratio_check",
+      "check": "uppercase_ratio",
+      "threshold": 0.40,
+      "weight": 2.0,
+      "languages": null,
+      "enabled": true
+    },
+    {
+      "id": "excessive_punctuation",
+      "description": "Repeated punctuation such as !!! or ???",
+      "pattern": "[!?]{3,}",
+      "weight": 1.5,
+      "languages": null,
+      "enabled": true
+    },
+    {
+      "id": "repeated_chars",
+      "description": "Same character repeated 4+ times",
+      "pattern": "(.)\\1{3,}",
+      "weight": 1.0,
+      "languages": null,
+      "enabled": true
+    }
+  ]
+}

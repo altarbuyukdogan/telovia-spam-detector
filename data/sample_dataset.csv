@@ -1,0 +1,21 @@
+text,label,language,source,noise_type
+"Merhaba, yarın toplantı saat 14:00'te başlayacak.",0,tr,synthetic,none
+"Hi, are you available for a call this afternoon?",0,en,synthetic,none
+"Tebrikler! iPhone kazandınız, hediyenizi almak için hemen tıklayın.",1,tr,synthetic,none
+"URGENT: Your account has been locked. Verify your password now.",1,en,synthetic,none
+"Raporu gün sonuna kadar gönderebilir misin?",0,tr,synthetic,none
+"Can you send me the report by end of day?",0,en,synthetic,none
+"Kargonuz beklemede, adres bilgilerinizi doğrulamak için linke girin.",1,tr,synthetic,none
+"Free gift card waiting for you, claim now before it expires.",1,en,synthetic,none
+"alo merhaba servis randevusu için müsait misiniz",0,tr,synthetic,asr_like
+"4free iPhone!!!! Click HERE NOW!!!! limited time OFFER!!!!",1,en,synthetic,obfuscation
+"Saat 16:00 için doktor randevunuzu onaylayabilir misiniz?",0,tr,synthetic,none
+"Let's move the design review to Friday morning.",0,en,synthetic,none
+"Banka hesabınız askıya alındı, şifrenizi doğrulamak için hemen giriş yapın.",1,tr,synthetic,none
+"Your parcel delivery failed, pay the small fee to reschedule now.",1,en,synthetic,none
+"toplantı notlarını paylaştım eksik varsa haber ver",0,tr,synthetic,none
+"I booked the tickets, see you at the station.",0,en,synthetic,none
+"Western Union ile para gönderin ve ödülünüzü alın.",1,tr,synthetic,none
+"Congratulations winner, visit lucky-prize.example to claim your reward.",1,en,synthetic,none
+"müşteri destek ekibi yarın sabah sizi arayacak",0,tr,synthetic,asr_like
+"VERIFY your card number and OTP immediately or your account will close.",1,en,synthetic,obfuscation

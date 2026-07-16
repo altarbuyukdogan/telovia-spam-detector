@@ -1,0 +1,45 @@
+# Virtual environments
+tflite_convert_env/
+venv/
+.venv/
+env/
+
+# Model weights and exports (too large for git; reproduce via run_train.py + run_export.py)
+models/saved_model/
+models/checkpoints/
+models/exports/
+models/tflite/
+
+# Private/full datasets. Keep data/sample_dataset.csv in git.
+data/dataset.csv
+data/*private*.csv
+data/*full*.csv
+
+# Local experiment outputs not used by the showcase README.
+results/hybrid_threshold/
+results/rules_v2_hybrid_eval/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+training.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
